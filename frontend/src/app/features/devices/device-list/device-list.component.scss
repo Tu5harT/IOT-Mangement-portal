@@ -1,0 +1,35 @@
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.search-field {
+  flex: 1 1 240px;
+  max-width: 340px;
+}
+
+.filter-field {
+  width: 160px;
+}
+
+.device-link {
+  color: #1565c0;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.cap {
+  text-transform: capitalize;
+}
+
+.assign-select {
+  width: 180px;
+  margin: 6px 0;
+}

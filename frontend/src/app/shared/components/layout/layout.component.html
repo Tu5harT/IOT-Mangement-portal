@@ -1,0 +1,62 @@
+<div class="shell">
+  <mat-toolbar color="primary" class="toolbar">
+    <button mat-icon-button (click)="toggleSidenav()" aria-label="Toggle navigation menu">
+      <mat-icon>menu</mat-icon>
+    </button>
+    <span class="brand">IoT Device Portal</span>
+    <span class="spacer"></span>
+
+    <span
+      class="socket-pill"
+      [class.live]="socket.connectionState() === 'connected'"
+      [class.reconnecting]="socket.connectionState() === 'reconnecting'"
+    >
+      <span class="dot"></span>
+      {{
+        socket.connectionState() === 'connected'
+          ? 'Live'
+          : socket.connectionState() === 'reconnecting'
+            ? 'Reconnecting...'
+            : 'Offline'
+      }}
+    </span>
+
+    @if (auth.currentUser(); as user) {
+      <span class="user-info">
+        <span class="user-name">{{ user.name }}</span>
+        <span class="role-badge" [class.admin]="auth.isAdmin()">{{ user.role }}</span>
+      </span>
+      <button mat-button (click)="auth.logout()">
+        <mat-icon>logout</mat-icon>
+        Logout
+      </button>
+    }
+  </mat-toolbar>
+
+  <mat-sidenav-container class="sidenav-container">
+    <mat-sidenav mode="side" [opened]="sidenavOpen()" class="sidenav">
+      <mat-nav-list>
+        <a mat-list-item routerLink="/dashboard" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>dashboard</mat-icon>
+          <span matListItemTitle>Dashboard</span>
+        </a>
+
+        <a mat-list-item routerLink="/devices" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>devices</mat-icon>
+          <span matListItemTitle>Devices</span>
+        </a>
+
+        @if (auth.isAdmin()) {
+          <a mat-list-item routerLink="/users" routerLinkActive="active-link">
+            <mat-icon matListItemIcon>people</mat-icon>
+            <span matListItemTitle>Users</span>
+          </a>
+        }
+      </mat-nav-list>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="main-content">
+      <router-outlet />
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

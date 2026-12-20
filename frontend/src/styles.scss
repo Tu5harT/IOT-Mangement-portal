@@ -1,0 +1,137 @@
+/* Global styles */
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #f5f7fa;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 400px;
+}
+
+.auth-form,
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.dialog-form {
+  min-width: 340px;
+  padding-top: 4px;
+}
+
+.auth-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.error-banner {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #fdecea;
+  color: #b71c1c;
+  font-size: 14px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 500;
+  }
+}
+
+.table-card {
+  background: #fff;
+  border-radius: 8px;
+  overflow-x: auto;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.full-width-table {
+  width: 100%;
+}
+
+.empty-state {
+  padding: 32px 16px;
+  text-align: center;
+  color: #616161;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+
+  &.online {
+    background: #e8f5e9;
+    color: #2e7d32;
+  }
+
+  &.offline {
+    background: #eceff1;
+    color: #455a64;
+  }
+
+  &.manual-off {
+    background: #fff3e0;
+    color: #e65100;
+    margin-left: 6px;
+  }
+
+  &.anomaly {
+    background: #ffebee;
+    color: #c62828;
+    text-transform: none;
+  }
+
+  &.admin {
+    background: #fff8e1;
+    color: #f57f17;
+  }
+
+  &.user {
+    background: #e3f2fd;
+    color: #1565c0;
+  }
+}
+
+// Red live alert shown on Dashboard & Device Detail when a reading:anomaly arrives.
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  background: #ffebee;
+  color: #b71c1c;
+  border: 1px solid #ef9a9a;
+
+  .alert-text {
+    flex: 1;
+  }
+}

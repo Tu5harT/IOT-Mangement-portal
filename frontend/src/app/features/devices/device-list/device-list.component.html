@@ -1,0 +1,141 @@
+<div class="page-header">
+  <h1>Devices</h1>
+  @if (auth.isAdmin()) {
+    <button mat-flat-button color="primary" (click)="openAdd()">
+      <mat-icon>add</mat-icon>
+      Add Device
+    </button>
+  }
+</div>
+
+<div class="filters-bar">
+  <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+    <mat-label>Search name or serial</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [formControl]="searchControl" placeholder="e.g. Meter or SN-001" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
+    <mat-label>Status</mat-label>
+    <mat-select [formControl]="statusControl">
+      <mat-option value="">All statuses</mat-option>
+      @for (s of statuses; track s) {
+        <mat-option [value]="s">{{ s }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" class="filter-field" subscriptSizing="dynamic">
+    <mat-label>Type</mat-label>
+    <mat-select [formControl]="typeControl">
+      <mat-option value="">All types</mat-option>
+      @for (t of types; track t) {
+        <mat-option [value]="t">{{ t }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  @if (hasActiveFilters()) {
+    <button mat-stroked-button (click)="clearFilters()">
+      <mat-icon>clear</mat-icon>
+      Clear
+    </button>
+  }
+</div>
+
+<div class="table-card">
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <table mat-table [dataSource]="devices()" class="full-width-table">
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef>Name</th>
+      <td mat-cell *matCellDef="let device">
+        <a class="device-link" [routerLink]="['/devices', device._id]">{{ device.name }}</a>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="type">
+      <th mat-header-cell *matHeaderCellDef>Type</th>
+      <td mat-cell *matCellDef="let device" class="cap">{{ device.type }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="serialNumber">
+      <th mat-header-cell *matHeaderCellDef>Serial</th>
+      <td mat-cell *matCellDef="let device"><code>{{ device.serialNumber }}</code></td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Status</th>
+      <td mat-cell *matCellDef="let device">
+        <span class="badge" [class.online]="device.status === 'online'" [class.offline]="device.status === 'offline'">
+          {{ device.status }}
+        </span>
+        @if (device.status === 'offline' && device.manualOverride) {
+          <span class="badge manual-off">Manually off</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="toggle">
+      <th mat-header-cell *matHeaderCellDef>Switch</th>
+      <td mat-cell *matCellDef="let device">
+        @let allowed = canToggle(device);
+        <mat-slide-toggle
+          [checked]="device.status === 'online'"
+          [disabled]="!allowed || busyIds().has(device._id)"
+          [matTooltip]="allowed ? 'Toggle ON / OFF' : 'Only admins or the assigned user can toggle'"
+          (change)="onToggle(device, $event)"
+        />
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="assignedTo">
+      <th mat-header-cell *matHeaderCellDef>Assigned To</th>
+      <td mat-cell *matCellDef="let device">
+        @if (auth.isAdmin()) {
+          <mat-form-field appearance="outline" class="assign-select" subscriptSizing="dynamic">
+            <mat-select
+              #assignSelect
+              [value]="device.assignedTo?._id ?? null"
+              [disabled]="busyIds().has(device._id)"
+              (selectionChange)="onAssign(device, $event.value, assignSelect)"
+            >
+              <mat-option [value]="null">Unassigned</mat-option>
+              @for (u of users(); track u._id) {
+                <mat-option [value]="u._id">{{ u.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        } @else {
+          <span>{{ device.assignedTo?.name || 'Unassigned' }}</span>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>Actions</th>
+      <td mat-cell *matCellDef="let device">
+        <a mat-icon-button matTooltip="View details" [routerLink]="['/devices', device._id]">
+          <mat-icon>visibility</mat-icon>
+        </a>
+        @if (auth.isAdmin()) {
+          <button mat-icon-button color="primary" matTooltip="Edit device" (click)="openEdit(device)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" matTooltip="Delete device" (click)="confirmDelete(device)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        }
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+  </table>
+
+  @if (!loading() && devices().length === 0) {
+    <div class="empty-state">No devices match your filters.</div>
+  }
+</div>

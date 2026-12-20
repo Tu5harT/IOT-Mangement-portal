@@ -1,0 +1,96 @@
+<div class="page-header">
+  <h1>Dashboard</h1>
+  <button mat-stroked-button (click)="loadSummary()" [disabled]="loading()">
+    <mat-icon>refresh</mat-icon>
+    Refresh
+  </button>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" class="loading-bar" />
+}
+
+@if (latestAnomaly(); as a) {
+  <div class="alert-banner" role="alert">
+    <mat-icon>warning</mat-icon>
+    <span class="alert-text">
+      <strong>Anomaly on {{ a.deviceName || 'a device' }}:</strong> {{ a.message }}
+    </span>
+    <a mat-button [routerLink]="['/devices', a.deviceId]">View device</a>
+    <button mat-icon-button aria-label="Dismiss alert" (click)="latestAnomaly.set(null)">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+}
+
+<div class="kpi-grid">
+  <mat-card class="kpi-card total">
+    <div class="kpi-body">
+      <div>
+        <div class="kpi-label">Total Devices</div>
+        <div class="kpi-value">{{ summary().total }}</div>
+      </div>
+      <mat-icon class="kpi-icon">devices</mat-icon>
+    </div>
+  </mat-card>
+
+  <mat-card class="kpi-card online">
+    <div class="kpi-body">
+      <div>
+        <div class="kpi-label">Online</div>
+        <div class="kpi-value">{{ summary().online }}</div>
+      </div>
+      <mat-icon class="kpi-icon">check_circle</mat-icon>
+    </div>
+  </mat-card>
+
+  <mat-card class="kpi-card offline">
+    <div class="kpi-body">
+      <div>
+        <div class="kpi-label">Offline</div>
+        <div class="kpi-value">{{ summary().offline }}</div>
+      </div>
+      <mat-icon class="kpi-icon">power_off</mat-icon>
+    </div>
+  </mat-card>
+
+  <mat-card class="kpi-card voltage">
+    <div class="kpi-body">
+      <div>
+        <div class="kpi-label">Avg Voltage</div>
+        <div class="kpi-value">{{ summary().avgVoltage | number: '1.1-2' }} V</div>
+      </div>
+      <mat-icon class="kpi-icon">bolt</mat-icon>
+    </div>
+  </mat-card>
+
+  <mat-card class="kpi-card current">
+    <div class="kpi-body">
+      <div>
+        <div class="kpi-label">Avg Current</div>
+        <div class="kpi-value">{{ summary().avgCurrent | number: '1.1-2' }} A</div>
+      </div>
+      <mat-icon class="kpi-icon">electrical_services</mat-icon>
+    </div>
+  </mat-card>
+</div>
+
+<div class="charts-grid">
+  <mat-card class="chart-card">
+    <mat-card-header>
+      <mat-card-title>Online vs Offline</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div echarts [options]="donutOptions()" class="chart-box"></div>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="chart-card">
+    <mat-card-header>
+      <mat-card-title>Devices by Type</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div echarts [options]="barOptions()" class="chart-box"></div>
+    </mat-card-content>
+  </mat-card>
+</div>

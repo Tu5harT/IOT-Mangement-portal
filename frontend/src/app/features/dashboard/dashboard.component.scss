@@ -1,0 +1,99 @@
+.loading-bar {
+  margin-bottom: 12px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.kpi-card {
+  padding: 20px;
+  border-left: 4px solid #1976d2;
+
+  &.online {
+    border-left-color: #2e7d32;
+
+    .kpi-icon,
+    .kpi-value {
+      color: #2e7d32;
+    }
+  }
+
+  &.offline {
+    border-left-color: #607d8b;
+
+    .kpi-icon,
+    .kpi-value {
+      color: #546e7a;
+    }
+  }
+
+  &.total {
+    .kpi-icon {
+      color: #1976d2;
+    }
+  }
+
+  &.voltage {
+    border-left-color: #ef6c00;
+
+    .kpi-icon,
+    .kpi-value {
+      color: #ef6c00;
+    }
+  }
+
+  &.current {
+    border-left-color: #6a1b9a;
+
+    .kpi-icon,
+    .kpi-value {
+      color: #6a1b9a;
+    }
+  }
+}
+
+.kpi-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kpi-label {
+  font-size: 13px;
+  color: #616161;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.kpi-value {
+  margin-top: 6px;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.kpi-icon {
+  font-size: 36px;
+  width: 36px;
+  height: 36px;
+  opacity: 0.85;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.chart-card {
+  padding-bottom: 8px;
+}
+
+.chart-box {
+  height: 300px;
+  width: 100%;
+  margin-top: 8px;
+}

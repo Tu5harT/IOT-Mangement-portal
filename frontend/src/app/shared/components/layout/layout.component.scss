@@ -1,0 +1,94 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  gap: 8px;
+}
+
+.brand {
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.socket-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-right: 8px;
+  background: rgba(255, 255, 255, 0.16);
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #cfd8dc;
+  }
+
+  &.live .dot {
+    background: #69f0ae;
+    box-shadow: 0 0 6px #69f0ae;
+  }
+
+  &.reconnecting {
+    background: rgba(255, 193, 7, 0.25);
+
+    .dot {
+      background: #ffd54f;
+    }
+  }
+}
+
+.user-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 8px;
+  font-size: 14px;
+}
+
+.role-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.2);
+
+  &.admin {
+    background: #ffd54f;
+    color: #212121;
+    font-weight: 600;
+  }
+}
+
+.sidenav-container {
+  flex: 1 1 auto;
+}
+
+.sidenav {
+  width: 220px;
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.active-link {
+  background: rgba(25, 118, 210, 0.1);
+  font-weight: 500;
+}
+
+.main-content {
+  padding: 24px;
+  background: #f5f7fa;
+}

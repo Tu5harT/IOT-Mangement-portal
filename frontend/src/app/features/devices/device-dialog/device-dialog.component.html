@@ -1,0 +1,53 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit Device' : 'Add Device' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content class="dialog-form">
+    @if (errorMessage()) {
+      <div class="error-banner">{{ errorMessage() }}</div>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Device Name</mat-label>
+      <input matInput formControlName="name" placeholder="e.g. Main Energy Meter" />
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>Name is required</mat-error>
+      } @else if (form.controls.name.hasError('minlength') || form.controls.name.hasError('maxlength')) {
+        <mat-error>Name must be 2 to 60 characters</mat-error>
+      } @else if (form.controls.name.hasError('server')) {
+        <mat-error>{{ form.controls.name.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Type</mat-label>
+      <mat-select formControlName="type">
+        @for (t of types; track t) {
+          <mat-option [value]="t">{{ t }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.type.hasError('server')) {
+        <mat-error>{{ form.controls.type.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Serial Number</mat-label>
+      <input matInput formControlName="serialNumber" placeholder="e.g. SN-007" />
+      <mat-hint>3-30 chars: letters, digits, - or _</mat-hint>
+      @if (form.controls.serialNumber.hasError('required')) {
+        <mat-error>Serial number is required</mat-error>
+      } @else if (form.controls.serialNumber.hasError('pattern')) {
+        <mat-error>3-30 characters: letters, digits, - or _ only</mat-error>
+      } @else if (form.controls.serialNumber.hasError('server')) {
+        <mat-error>{{ form.controls.serialNumber.getError('server') }}</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="undefined">Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+      {{ saving() ? 'Saving...' : (isEdit ? 'Save Changes' : 'Create Device') }}
+    </button>
+  </mat-dialog-actions>
+</form>
