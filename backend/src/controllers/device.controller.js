@@ -74,6 +74,7 @@ exports.assign = async (req, res) => {
 exports.setSwitch = async (req, res) => {
   const device = await Device.findById(req.params.id);
   if (!device) return notFound(res);
+  if (device.type === 'computer') return res.status(400).json({ message: 'Computers have no ON/OFF switch' });
 
   const isOwner = device.assignedTo && device.assignedTo.equals(req.user._id);
   if (req.user.role !== 'admin' && !isOwner) {

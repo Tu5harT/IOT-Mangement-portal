@@ -64,7 +64,11 @@ export class DeviceDetailComponent implements OnInit {
   readonly loading = signal(true);
   readonly toggling = signal(false);
   readonly submittingReading = signal(false);
-  readonly columns = ['timestamp', 'voltage', 'current', 'anomaly'];
+  // A computer (laptop agent) has no switch and sends cpu/ram instead of voltage/current.
+  readonly isComputer = computed(() => this.device()?.type === 'computer');
+  readonly columns = computed(() =>
+    this.isComputer() ? ['timestamp', 'cpu', 'ram'] : ['timestamp', 'voltage', 'current', 'anomaly']
+  );
   readonly latestAnomaly = signal<ReadingAnomaly | null>(null);
   readonly insight = signal<DeviceInsight | null>(null);
   readonly loadingInsight = signal(false);
@@ -87,32 +91,34 @@ export class DeviceDetailComponent implements OnInit {
     // Readings arrive newest-first; reverse a copy so time runs left-to-right on the chart.
     const ordered = [...this.readings()].reverse();
     const labels = ordered.map((r) => new Date(r.timestamp).toLocaleTimeString());
+    const pc = this.isComputer();
+    const [nameA, nameB] = pc ? ['CPU (%)', 'RAM (%)'] : ['Voltage (V)', 'Current (A)'];
 
     return {
       tooltip: { trigger: 'axis' },
-      legend: { data: ['Voltage (V)', 'Current (A)'], bottom: 0 },
+      legend: { data: [nameA, nameB], bottom: 0 },
       grid: { left: 50, right: 50, top: 24, bottom: 42 },
       xAxis: { type: 'category', data: labels },
       yAxis: [
-        { type: 'value', name: 'Voltage (V)' },
-        { type: 'value', name: 'Current (A)' },
+        { type: 'value', name: nameA },
+        { type: 'value', name: nameB },
       ],
       series: [
         {
-          name: 'Voltage (V)',
+          name: nameA,
           type: 'line',
           smooth: true,
           yAxisIndex: 0,
           itemStyle: { color: '#1976d2' },
-          data: ordered.map((r) => r.voltage),
+          data: ordered.map((r) => (pc ? r.cpu : r.voltage)),
         },
         {
-          name: 'Current (A)',
+          name: nameB,
           type: 'line',
           smooth: true,
           yAxisIndex: 1,
           itemStyle: { color: '#ef6c00' },
-          data: ordered.map((r) => r.current),
+          data: ordered.map((r) => (pc ? r.ram : r.current)),
         },
       ],
     };

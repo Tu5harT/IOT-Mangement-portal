@@ -8,6 +8,7 @@
     "dev": "nodemon src/server.js",
     "seed": "node scripts/seed.js",
     "simulate": "node scripts/simulate.js",
+    "agent": "node scripts/laptop-agent.js",
     "test:anomaly": "node scripts/test-anomaly.js",
     "test:api": "node scripts/test-api.js"
   },

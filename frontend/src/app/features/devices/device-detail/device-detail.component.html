@@ -12,6 +12,7 @@
   </div>
 
   @if (device(); as dev) {
+    @if (!isComputer()) {
     <div class="header-toggle">
       <mat-slide-toggle
         [checked]="dev.isOn"
@@ -22,6 +23,7 @@
         Switch {{ dev.isOn ? 'ON' : 'OFF' }}
       </mat-slide-toggle>
     </div>
+    }
   }
 </div>
 
@@ -60,10 +62,12 @@
           </span>
         </div>
       </div>
+      @if (!isComputer()) {
       <div>
         <div class="meta-label">Switch</div>
         <div class="meta-value">{{ dev.isOn ? 'ON' : 'OFF' }}</div>
       </div>
+      }
       <div>
         <div class="meta-label">Assigned To</div>
         <div class="meta-value">{{ dev.assignedTo?.name || 'Unassigned' }}</div>
@@ -129,7 +133,7 @@
 
   <mat-card class="chart-card">
     <mat-card-header>
-      <mat-card-title>Voltage &amp; Current Trend (Last 20 Readings)</mat-card-title>
+      <mat-card-title>{{ isComputer() ? 'CPU & RAM' : 'Voltage & Current' }} Trend (Last 20 Readings)</mat-card-title>
     </mat-card-header>
     <mat-card-content>
       @if (readings().length > 0) {
@@ -157,6 +161,16 @@
         <td mat-cell *matCellDef="let r">{{ r.current | number: '1.1-2' }} A</td>
       </ng-container>
 
+      <ng-container matColumnDef="cpu">
+        <th mat-header-cell *matHeaderCellDef>CPU (%)</th>
+        <td mat-cell *matCellDef="let r">{{ r.cpu | number: '1.1-2' }} %</td>
+      </ng-container>
+
+      <ng-container matColumnDef="ram">
+        <th mat-header-cell *matHeaderCellDef>RAM (%)</th>
+        <td mat-cell *matCellDef="let r">{{ r.ram | number: '1.1-2' }} %</td>
+      </ng-container>
+
       <ng-container matColumnDef="anomaly">
         <th mat-header-cell *matHeaderCellDef>Anomaly</th>
         <td mat-cell *matCellDef="let r">
@@ -166,8 +180,8 @@
         </td>
       </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="columns"></tr>
-      <tr mat-row *matRowDef="let row; columns: columns" [class.anomaly-row]="row.anomaly"></tr>
+      <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns()" [class.anomaly-row]="row.anomaly"></tr>
     </table>
 
     @if (!loading() && readings().length === 0) {

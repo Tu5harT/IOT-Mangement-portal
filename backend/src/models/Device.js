@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const TYPES = ['sensor', 'meter', 'gateway', 'actuator'];
+const TYPES = ['sensor', 'meter', 'gateway', 'actuator', 'computer']; // computer = a PC/laptop running scripts/laptop-agent.js
 const STATUSES = ['online', 'offline'];
 
 const deviceSchema = new mongoose.Schema(

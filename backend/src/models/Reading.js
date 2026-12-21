@@ -9,16 +9,19 @@ const readingSchema = new mongoose.Schema(
     },
     voltage: {
       type: Number,
-      required: [true, 'Voltage is required'],
+      required: [function () { return this.cpu == null; }, 'Voltage is required'], // not needed for computer readings
       min: [0, 'Voltage must be >= 0'],
       max: [1000, 'Voltage must be <= 1000'],
     },
     current: {
       type: Number,
-      required: [true, 'Current is required'],
+      required: [function () { return this.cpu == null; }, 'Current is required'],
       min: [0, 'Current must be >= 0'],
       max: [500, 'Current must be <= 500'],
     },
+    // Computer devices (e.g. a laptop running scripts/laptop-agent.js) send CPU and RAM usage in % instead.
+    cpu: { type: Number, min: 0, max: 100 },
+    ram: { type: Number, min: 0, max: 100 },
     timestamp: {
       type: Date,
       default: Date.now,

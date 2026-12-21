@@ -3,6 +3,8 @@ export interface Reading {
   deviceId: string;
   voltage: number;
   current: number;
+  cpu?: number; // computer devices (laptop agent) send cpu/ram % instead of voltage/current
+  ram?: number;
   timestamp: string;
   anomaly?: string | null;
 }

@@ -43,7 +43,7 @@ export class DashboardComponent implements OnInit {
     total: 0,
     online: 0,
     offline: 0,
-    byType: { sensor: 0, meter: 0, gateway: 0, actuator: 0 },
+    byType: { sensor: 0, meter: 0, gateway: 0, actuator: 0, computer: 0 },
     avgVoltage: 0,
     avgCurrent: 0,
   });

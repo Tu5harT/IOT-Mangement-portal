@@ -26,14 +26,17 @@ async function handleMessage(topic, rawPayload, prefix) {
     return;
   }
 
-  const { voltage, current, timestamp, on } = data || {};
-  if (!isValidNumber(voltage, 0, 1000) || !isValidNumber(current, 0, 500)) return;
+  const { voltage, current, cpu, ram, timestamp, on } = data || {};
+  const electrical = isValidNumber(voltage, 0, 1000) && isValidNumber(current, 0, 500);
+  const computer = isValidNumber(cpu, 0, 100) && isValidNumber(ram, 0, 100);
+  if (!electrical && !computer) return;
 
   const device = await Device.findOne({ serialNumber });
   if (!device) return;
 
   // `on` is the switch state the device reports; ignored unless it is a real true/false.
-  await recordReading(device._id, { voltage, current, timestamp, isOn: typeof on === 'boolean' ? on : undefined });
+  const values = electrical ? { voltage, current } : { cpu, ram };
+  await recordReading(device._id, { ...values, timestamp, isOn: typeof on === 'boolean' ? on : undefined });
   // Data arrived, so the device is connected.
   await updateDeviceStatus(device._id, 'online');
 }

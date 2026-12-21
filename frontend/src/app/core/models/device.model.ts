@@ -1,7 +1,7 @@
-export type DeviceType = 'sensor' | 'meter' | 'gateway' | 'actuator';
+export type DeviceType = 'sensor' | 'meter' | 'gateway' | 'actuator' | 'computer';
 export type DeviceStatus = 'online' | 'offline';
 
-export const DEVICE_TYPES: DeviceType[] = ['sensor', 'meter', 'gateway', 'actuator'];
+export const DEVICE_TYPES: DeviceType[] = ['sensor', 'meter', 'gateway', 'actuator', 'computer'];
 export const DEVICE_STATUSES: DeviceStatus[] = ['online', 'offline'];
 
 export interface DeviceOwner {
