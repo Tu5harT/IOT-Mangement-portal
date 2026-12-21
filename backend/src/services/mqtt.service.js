@@ -6,6 +6,7 @@ const { updateDeviceStatus } = require('./deviceStatus.service');
 const isValidNumber = (n, min, max) => typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max;
 
 let client = null;
+const getPrefix = () => process.env.MQTT_TOPIC_PREFIX || 'iot-portal-tushar';
 
 function extractSerial(topic, prefix) {
   const expectedPrefix = `${prefix}/devices/`;
@@ -25,22 +26,21 @@ async function handleMessage(topic, rawPayload, prefix) {
     return;
   }
 
-  const { voltage, current, timestamp } = data || {};
+  const { voltage, current, timestamp, on } = data || {};
   if (!isValidNumber(voltage, 0, 1000) || !isValidNumber(current, 0, 500)) return;
 
   const device = await Device.findOne({ serialNumber });
   if (!device) return;
 
-  // Always save incoming telemetry even if the device was turned off by hand.
-  await recordReading(device._id, { voltage, current, timestamp });
-
-  // updateDeviceStatus skips changing status when manualOverride is true.
-  await updateDeviceStatus(device._id, 'online', 'mqtt');
+  // `on` is the switch state the device reports; ignored unless it is a real true/false.
+  await recordReading(device._id, { voltage, current, timestamp, isOn: typeof on === 'boolean' ? on : undefined });
+  // Data arrived, so the device is connected.
+  await updateDeviceStatus(device._id, 'online');
 }
 
 function startMqtt() {
   const url = process.env.MQTT_URL || 'mqtt://localhost:1883';
-  const prefix = process.env.MQTT_TOPIC_PREFIX || 'iot-portal-tushar';
+  const prefix = getPrefix();
   const topicPattern = `${prefix}/devices/+/data`;
 
   client = mqtt.connect(url, { reconnectPeriod: 5000 });
@@ -65,4 +65,12 @@ function startMqtt() {
   return client;
 }
 
-module.exports = { startMqtt };
+// Tells a device to switch its load (e.g. a lamp) ON or OFF: publishes {"on":true|false} to <prefix>/devices/<serial>/command.
+// retain: the broker keeps the last command, so a device that is offline now gets it as soon as it reconnects.
+// qos 1: delivered at least once; if the broker is down, mqtt.js queues it and sends it after reconnecting.
+function sendSwitchCommand(serialNumber, isOn) {
+  if (!client) return;
+  client.publish(`${getPrefix()}/devices/${serialNumber}/command`, JSON.stringify({ on: isOn }), { qos: 1, retain: true });
+}
+
+module.exports = { startMqtt, sendSwitchCommand };

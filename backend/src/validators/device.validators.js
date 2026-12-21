@@ -18,7 +18,7 @@ const rule = {
 exports.createDeviceRules = [rule.name(), rule.type(), rule.serialNumber()];
 exports.updateDeviceRules = [rule.name().optional(), rule.type().optional(), rule.serialNumber().optional()];
 
-exports.statusRules = [text('status').isIn(Device.STATUSES).withMessage('Status must be online or offline')];
+exports.switchRules = [body('isOn').isBoolean({ strict: true }).withMessage('isOn must be true or false').toBoolean()];
 
 // userId must be present: a user id to assign, or null to unassign (a missing field is an error).
 exports.assignRules = [

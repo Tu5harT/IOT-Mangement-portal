@@ -23,6 +23,11 @@ const readingSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+    // Switch state when this reading arrived, so ON and OFF readings each get their own "normal".
+    isOn: {
+      type: Boolean,
+      default: true,
+    },
     // Set by anomaly.service when the reading is a statistical outlier (null = normal).
     anomaly: {
       type: String,

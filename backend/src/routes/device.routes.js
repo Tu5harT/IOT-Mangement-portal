@@ -19,7 +19,8 @@ router.delete('/:id', authorize('admin'), devices.remove);
 router.patch('/:id/assign', authorize('admin'), rules.assignRules, validate, devices.assign);
 
 // Admin or the assigned user (checked inside the controller, it needs the device).
-router.patch('/:id/status', rules.statusRules, validate, devices.setStatus);
+// Status (online/offline) has no route: only MQTT data and the offline watcher change it.
+router.patch('/:id/switch', rules.switchRules, validate, devices.setSwitch);
 
 // Device telemetry readings (Voltage & Current).
 router.get('/:id/readings', readingRules.listReadingRules, validate, readings.list);

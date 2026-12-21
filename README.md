@@ -29,7 +29,10 @@ with statistics (Layer 1 AI), and explains a device's health in plain English wi
 - **Socket.IO** pushes changes (status, new reading, anomaly) to every open browser tab, so pages update without refresh.
 - **MQTT**: devices publish to `iot-portal-tushar/devices/<serialNumber>/data`. The backend subscribes, saves the
   reading and marks the device online. A watcher marks devices offline after 30 s of silence.
-- **Manual-OFF rule**: if a user switches a device OFF by hand, MQTT readings are still saved but do not turn it back ON.
+- **Status vs switch**: `status` (online/offline) means "connected and sending data" and only the system sets it
+  (MQTT data -> online, 30 s of silence -> offline). The **switch** (`isOn`, e.g. a street lamp's light) is set by people;
+  the portal publishes `{"on":true|false}` to `iot-portal-tushar/devices/<serialNumber>/command` (retained, QoS 1).
+  A switched-OFF lamp is still online and still sends voltage and current (the simulator drops to ~0.2 A standby).
 
 ## Prerequisites
 
@@ -91,7 +94,7 @@ Simulate a fault: `node scripts/simulate.js SN-001 --spike` (sends ~285 V / ~16 
 | Action | admin | user |
 |--------|:-----:|:----:|
 | View dashboard, devices, device detail, AI insight | yes | yes |
-| Toggle a device ON/OFF | any device | only devices assigned to them |
+| Switch a device ON/OFF | any device | only devices assigned to them |
 | Create / edit / delete / assign devices | yes | no |
 | Manage users | yes | no |
 
@@ -113,7 +116,7 @@ Errors always look like `{ "message": "...", "errors": [{ "field", "message" }] 
 | POST | `/api/devices` | admin | Create device |
 | PUT/DELETE | `/api/devices/:id` | admin | Update / delete device |
 | PATCH | `/api/devices/:id/assign` | admin | Assign to a user |
-| PATCH | `/api/devices/:id/status` | admin or owner | Switch online/offline |
+| PATCH | `/api/devices/:id/switch` | admin or owner | Switch the load ON/OFF, body `{ "isOn": true }` |
 | GET | `/api/devices/:id/readings?limit=` | any | Latest readings |
 | POST | `/api/devices/:id/readings` | any | Add a reading by hand |
 | POST | `/api/devices/:id/insight` | any | AI health summary (cached 60 s) |
@@ -125,7 +128,7 @@ Socket.IO events (server -> browser): `device:created`, `device:updated`, `devic
 ## AI layers
 
 1. **Anomaly detection (statistics).** For every new reading the backend takes the device's last 20 normal readings,
-   computes mean and standard deviation, and flags the reading if it is more than 3 standard deviations away
+   computes mean and standard deviation (separately for switch-ON and switch-OFF readings), and flags the reading if it is more than 3 standard deviations away
    (needs at least 5 readings; a minimum spread stops tiny jitter from alerting). Flagged readings are saved with an
    `anomaly` message and pushed live as `reading:anomaly`, which shows a red banner on the Dashboard and Device Detail.
 2. **AI Insight (LLM).** The "Get AI Insight" button sends only summary stats (min/max/avg/std-dev, anomaly count,

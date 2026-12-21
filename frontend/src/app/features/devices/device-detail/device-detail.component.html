@@ -14,12 +14,12 @@
   @if (device(); as dev) {
     <div class="header-toggle">
       <mat-slide-toggle
-        [checked]="dev.status === 'online'"
+        [checked]="dev.isOn"
         [disabled]="!canToggle() || toggling()"
-        [matTooltip]="canToggle() ? 'Toggle ON / OFF' : 'Only admins or the assigned user can toggle'"
+        [matTooltip]="canToggle() ? 'Switch the load ON / OFF' : 'Only admins or the assigned user can switch'"
         (change)="onToggle($event)"
       >
-        {{ dev.status === 'online' ? 'Online' : 'Offline' }}
+        Switch {{ dev.isOn ? 'ON' : 'OFF' }}
       </mat-slide-toggle>
     </div>
   }
@@ -58,10 +58,11 @@
           <span class="badge" [class.online]="dev.status === 'online'" [class.offline]="dev.status === 'offline'">
             {{ dev.status }}
           </span>
-          @if (dev.status === 'offline' && dev.manualOverride) {
-            <span class="badge manual-off">Manually off</span>
-          }
         </div>
+      </div>
+      <div>
+        <div class="meta-label">Switch</div>
+        <div class="meta-value">{{ dev.isOn ? 'ON' : 'OFF' }}</div>
       </div>
       <div>
         <div class="meta-label">Assigned To</div>

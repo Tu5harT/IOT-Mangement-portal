@@ -45,7 +45,9 @@ async function expect(name, promise, status) {
   // Ravi may only toggle his own devices; SN-003 belongs to Asha.
   const { data: list } = await call('GET', '/devices?search=SN-003', { token: admin });
   const sn3 = list.find((d) => d.serialNumber === 'SN-003');
-  await expect("user toggles someone else's device", call('PATCH', `/devices/${sn3._id}/status`, { token: ravi, body: { status: sn3.status } }), 403);
+  await expect("user switches someone else's device", call('PATCH', `/devices/${sn3._id}/switch`, { token: ravi, body: { isOn: sn3.isOn } }), 403);
+  await expect('switch with bad value', call('PATCH', `/devices/${sn3._id}/switch`, { token: admin, body: { isOn: 'maybe' } }), 400);
+  await expect('no status route any more', call('PATCH', `/devices/${sn3._id}/status`, { token: admin, body: { status: 'online' } }), 404);
 
   console.log('\nall bad-path checks passed');
 })().catch((err) => {

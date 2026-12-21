@@ -15,7 +15,7 @@ async function buildSummary(device) {
     name: device.name,
     type: device.type,
     status: device.status,
-    manuallyOff: device.manualOverride,
+    switchedOn: device.isOn,
     readingCount: readings.length,
     voltage: round(stats(readings.map((r) => r.voltage))),
     current: round(stats(readings.map((r) => r.current))),
@@ -27,7 +27,7 @@ async function buildSummary(device) {
 function fallbackText(s) {
   if (s.readingCount === 0) return `${s.name} has no readings yet, so there is nothing to analyse.`;
   const lines = [
-    `${s.name} (${s.type}) is ${s.status}. Over the last ${s.readingCount} readings voltage averaged ${s.voltage.avg} V and current ${s.current.avg} A.`,
+    `${s.name} (${s.type}) is ${s.status} with its switch ${s.switchedOn ? 'ON' : 'OFF'}. Over the last ${s.readingCount} readings voltage averaged ${s.voltage.avg} V and current ${s.current.avg} A.`,
   ];
   if (s.recentAnomalies > 0) {
     lines.push(`${s.recentAnomalies} reading(s) were flagged as anomalies. Check the supply and the load connected to this device.`);
@@ -44,6 +44,8 @@ async function askGemini(summary) {
   const prompt =
     'You are an assistant for an IoT device monitoring portal. In 3 short sentences, explain the health of this device ' +
     'to a non-technical operator and suggest one action if needed. Mains voltage should be about 230 V. ' +
+    'status means connected (online) or not sending data (offline); switchedOn false means the load is switched off, ' +
+    'so low current is expected then. ' +
     `Device summary (JSON): ${JSON.stringify(summary)}`;
 
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {

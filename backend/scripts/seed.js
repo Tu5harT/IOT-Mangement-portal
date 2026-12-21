@@ -11,14 +11,15 @@ const users = [
   { name: 'Asha Singh', email: 'asha@example.com', password: 'user123' },
 ];
 
+// Status is not set: every device starts offline and goes online when its first MQTT reading arrives.
 // `owner` is the email of the user the device is assigned to (optional).
 const devices = [
-  { name: 'Main Energy Meter', type: 'meter', serialNumber: 'SN-001', status: 'online', owner: 'ravi@example.com' },
-  { name: 'Warehouse Sensor', type: 'sensor', serialNumber: 'SN-002', status: 'offline', owner: 'ravi@example.com' },
-  { name: 'Office Gateway', type: 'gateway', serialNumber: 'SN-003', status: 'online', owner: 'asha@example.com' },
-  { name: 'Solar Meter', type: 'meter', serialNumber: 'SN-004', status: 'online' },
-  { name: 'Pump Actuator', type: 'actuator', serialNumber: 'SN-005', status: 'offline' },
-  { name: 'Cold Room Sensor', type: 'sensor', serialNumber: 'SN-006', status: 'online' },
+  { name: 'Main Energy Meter', type: 'meter', serialNumber: 'SN-001', owner: 'ravi@example.com' },
+  { name: 'Warehouse Sensor', type: 'sensor', serialNumber: 'SN-002', owner: 'ravi@example.com' },
+  { name: 'Office Gateway', type: 'gateway', serialNumber: 'SN-003', owner: 'asha@example.com' },
+  { name: 'Solar Meter', type: 'meter', serialNumber: 'SN-004' },
+  { name: 'Pump Actuator', type: 'actuator', serialNumber: 'SN-005' },
+  { name: 'Cold Room Sensor', type: 'sensor', serialNumber: 'SN-006' },
 ];
 
 (async () => {

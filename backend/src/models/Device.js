@@ -27,8 +27,9 @@ const deviceSchema = new mongoose.Schema(
     // A link to a User. populate() swaps the id for the user's name and email when we list devices.
     assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     lastSeen: { type: Date, default: null },
-    // true after someone switches the device OFF by hand; MQTT must not turn it back on (Phase 8B).
-    manualOverride: { type: Boolean, default: false },
+    // The switch (e.g. a street lamp's light). Only people change it; it never affects status.
+    // status = "is it connected and sending data", set only by the system (MQTT + offline watcher).
+    isOn: { type: Boolean, default: true },
   },
   {
     timestamps: true,

@@ -1,7 +1,7 @@
 const Device = require('../models/Device');
 const User = require('../models/User');
 const { emitDeviceEvent } = require('../socket');
-const { updateDeviceStatus } = require('../services/deviceStatus.service');
+const { sendSwitchCommand } = require('../services/mqtt.service');
 
 const notFound = (res) => res.status(404).json({ message: 'Device not found' });
 const OWNER_FIELDS = 'name email';
@@ -69,8 +69,9 @@ exports.assign = async (req, res) => {
   res.json(device);
 };
 
-// The ON/OFF switch. Allowed for admins and for the user the device is assigned to.
-exports.setStatus = async (req, res) => {
+// The ON/OFF switch (e.g. a street lamp's light). Allowed for admins and for the user the device is assigned to.
+// It does not change status: an OFF lamp is still connected and still sends voltage/current.
+exports.setSwitch = async (req, res) => {
   const device = await Device.findById(req.params.id);
   if (!device) return notFound(res);
 
@@ -79,6 +80,10 @@ exports.setStatus = async (req, res) => {
     return res.status(403).json({ message: 'You can only switch devices assigned to you' });
   }
 
-  const updated = await updateDeviceStatus(device._id, req.body.status, 'manual');
-  res.json(updated);
+  device.isOn = req.body.isOn;
+  await device.save();
+  await device.populate('assignedTo', OWNER_FIELDS);
+  sendSwitchCommand(device.serialNumber, device.isOn); // tell the real device over MQTT
+  emitDeviceEvent('device:updated', device);
+  res.json(device);
 };

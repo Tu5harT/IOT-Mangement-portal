@@ -72,9 +72,6 @@
         <span class="badge" [class.online]="device.status === 'online'" [class.offline]="device.status === 'offline'">
           {{ device.status }}
         </span>
-        @if (device.status === 'offline' && device.manualOverride) {
-          <span class="badge manual-off">Manually off</span>
-        }
       </td>
     </ng-container>
 
@@ -83,11 +80,12 @@
       <td mat-cell *matCellDef="let device">
         @let allowed = canToggle(device);
         <mat-slide-toggle
-          [checked]="device.status === 'online'"
+          [checked]="device.isOn"
           [disabled]="!allowed || busyIds().has(device._id)"
-          [matTooltip]="allowed ? 'Toggle ON / OFF' : 'Only admins or the assigned user can toggle'"
+          [matTooltip]="allowed ? 'Switch the load ON / OFF' : 'Only admins or the assigned user can switch'"
+          [attr.aria-label]="'Switch ' + device.name"
           (change)="onToggle(device, $event)"
-        />
+        >{{ device.isOn ? 'ON' : 'OFF' }}</mat-slide-toggle>
       </td>
     </ng-container>
 

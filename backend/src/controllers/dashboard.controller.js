@@ -2,6 +2,7 @@ const Device = require('../models/Device');
 const Reading = require('../models/Reading');
 
 const round2 = (n) => Math.round((n || 0) * 100) / 100;
+const AVG_WINDOW_MS = 1 * 60 * 60 * 1000;
 
 // Returns device counts (total, online, offline), counts per type, and average voltage/current.
 exports.summary = async (req, res) => {
@@ -15,7 +16,9 @@ exports.summary = async (req, res) => {
       },
     ]),
     Reading.aggregate([
-      {
+        { $match: { timestamp: { $gte: new Date(Date.now() 
+          - AVG_WINDOW_MS) } } },
+        {
         $group: {
           _id: null,
           avgVoltage: { $avg: '$voltage' },

@@ -173,19 +173,18 @@ export class DeviceListComponent implements OnInit {
   }
 
   onToggle(device: Device, event: MatSlideToggleChange): void {
-    const nextStatus: DeviceStatus = event.checked ? 'online' : 'offline';
     this.setBusy(device._id, true);
 
-    this.deviceService.setStatus(device._id, nextStatus).subscribe({
+    this.deviceService.setSwitch(device._id, event.checked).subscribe({
       next: (updated) => {
         this.setBusy(device._id, false);
         this.replaceDevice(updated);
-        this.notify.success(`${updated.name} is now ${updated.status}`);
+        this.notify.success(`${updated.name} switched ${updated.isOn ? 'ON' : 'OFF'}`);
       },
       error: (err: HttpErrorResponse) => {
         this.setBusy(device._id, false);
         // Revert the slide toggle visually if the API rejected the change.
-        event.source.checked = device.status === 'online';
+        event.source.checked = device.isOn;
         this.notify.error(err.error?.message || 'Could not update device status');
       },
     });

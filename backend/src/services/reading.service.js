@@ -8,9 +8,17 @@ const { checkAnomaly, HISTORY_SIZE } = require('./anomaly.service');
  * and broadcasts `reading:new` to all connected browser tabs.
  * If the reading is a statistical outlier it is marked and `reading:anomaly` is broadcast too.
  */
-async function recordReading(deviceId, { voltage, current, timestamp }) {
-  // Baseline = recent NORMAL readings only, so a long spike keeps alerting instead of becoming "normal".
-  const history = await Reading.find({ deviceId, anomaly: null }).sort('-timestamp').limit(HISTORY_SIZE);
+async function recordReading(deviceId, { voltage, current, timestamp, isOn: reportedOn }) {
+  const device = await Device.findById(deviceId);
+  // Prefer the state the device REPORTS (what the light really is); fall back to the portal's switch value.
+  const isOn = typeof reportedOn === 'boolean' ? reportedOn : device ? device.isOn : true;
+
+  // Baseline = recent NORMAL readings in the SAME switch state, so a long spike keeps alerting
+  // and switching the light OFF (current drops) is not mistaken for an anomaly.
+  // isOn: { $ne: false } also matches older readings saved before the switch existed (treated as ON).
+  const history = await Reading.find({ deviceId, anomaly: null, isOn: isOn ? { $ne: false } : false })
+    .sort('-timestamp')
+    .limit(HISTORY_SIZE);
   const anomaly = checkAnomaly(history, { voltage, current });
 
   const reading = await Reading.create({
@@ -18,10 +26,11 @@ async function recordReading(deviceId, { voltage, current, timestamp }) {
     voltage,
     current,
     timestamp: timestamp || new Date(),
+    isOn,
     anomaly,
   });
 
-  const device = await Device.findByIdAndUpdate(deviceId, { lastSeen: reading.timestamp });
+  await Device.updateOne({ _id: deviceId }, { lastSeen: reading.timestamp });
   emitDeviceEvent('reading:new', reading);
   if (anomaly) {
     emitDeviceEvent('reading:anomaly', {

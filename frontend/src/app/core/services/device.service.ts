@@ -49,7 +49,7 @@ export class DeviceService {
     return this.http.patch<Device>(`${this.baseUrl}/${id}/assign`, { userId });
   }
 
-  setStatus(id: string, status: DeviceStatus): Observable<Device> {
-    return this.http.patch<Device>(`${this.baseUrl}/${id}/status`, { status });
+  setSwitch(id: string, isOn: boolean): Observable<Device> {
+    return this.http.patch<Device>(`${this.baseUrl}/${id}/switch`, { isOn });
   }
 }

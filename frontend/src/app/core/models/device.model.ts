@@ -18,7 +18,7 @@ export interface Device {
   status: DeviceStatus;
   assignedTo: DeviceOwner | null;
   lastSeen: string | null;
-  manualOverride: boolean;
+  isOn: boolean; // the switch (e.g. lamp light); status is connectivity, set only by the system
   createdAt?: string;
   updatedAt?: string;
 }

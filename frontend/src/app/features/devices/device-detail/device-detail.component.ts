@@ -21,7 +21,7 @@ import { DeviceService } from '../../../core/services/device.service';
 import { ReadingService } from '../../../core/services/reading.service';
 import { NotifyService } from '../../../core/services/notify.service';
 import { SocketService } from '../../../core/services/socket.service';
-import { Device, DeviceStatus } from '../../../core/models/device.model';
+import { Device } from '../../../core/models/device.model';
 import { DeviceInsight, Reading, ReadingAnomaly } from '../../../core/models/reading.model';
 import { applyServerErrors } from '../../../core/utils/form-errors';
 
@@ -154,18 +154,17 @@ export class DeviceDetailComponent implements OnInit {
     const dev = this.device();
     if (!dev) return;
 
-    const nextStatus: DeviceStatus = event.checked ? 'online' : 'offline';
     this.toggling.set(true);
 
-    this.deviceService.setStatus(dev._id, nextStatus).subscribe({
+    this.deviceService.setSwitch(dev._id, event.checked).subscribe({
       next: (updated) => {
         this.toggling.set(false);
         this.device.set(updated);
-        this.notify.success(`${updated.name} is now ${updated.status}`);
+        this.notify.success(`${updated.name} switched ${updated.isOn ? 'ON' : 'OFF'}`);
       },
       error: (err: HttpErrorResponse) => {
         this.toggling.set(false);
-        event.source.checked = dev.status === 'online';
+        event.source.checked = dev.isOn;
         this.notify.error(err.error?.message || 'Could not update device status');
       },
     });
